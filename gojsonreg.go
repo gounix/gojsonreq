@@ -22,7 +22,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-package jsonreq
+package gojsonreq
 
 import (
 	"crypto/tls"
@@ -40,11 +40,11 @@ func ratelimit(header http.Header) {
 	// value in the form "100;w=21600"
 	if limit := header.Get("Ratelimit-Limit"); limit != "" {
 		endposLimit := strings.IndexAny(limit, ";")
-		slog.Info("jsonreq.ratelimit", "ratelimit-limit", limit[:endposLimit])
+		slog.Info("gojsonreq.ratelimit", "ratelimit-limit", limit[:endposLimit])
 	}
 	if remaining := header.Get("Ratelimit-Remaining"); remaining != "" {
 		endposRemaining := strings.IndexAny(remaining, ";")
-		slog.Info("jsonreq.ratelimit", "ratelimit-remaining", remaining[:endposRemaining])
+		slog.Info("gojsonreq.ratelimit", "ratelimit-remaining", remaining[:endposRemaining])
 	}
 }
 
@@ -67,13 +67,13 @@ func GetJsonResp(tlsVerify bool, url string, token string, accept string, dat an
 
 	resp, err := client.Do(req)
 	if err != nil {
-		slog.Error("jsonreq.getJsonResp", "client.do error", err)
+		slog.Error("gojsonreq.getJsonResp", "client.do error", err)
 		return err
 	}
 
 	defer resp.Body.Close()
 	if resp.StatusCode != 200 {
-		slog.Error("jsonreq.getJsonResp", "status", resp.Status)
+		slog.Error("gojsonreq.getJsonResp", "status", resp.Status)
 		str := fmt.Sprintf("status code %d", resp.StatusCode)
 		return errors.New(str)
 	}
@@ -81,10 +81,10 @@ func GetJsonResp(tlsVerify bool, url string, token string, accept string, dat an
 	// check if ratelimit header is present for dockerhub
 	ratelimit(resp.Header)
 
-	slog.Info("jsonreq.getJsonResp", "ContentLength", resp.ContentLength)
+	slog.Info("gojsonreq.getJsonResp", "ContentLength", resp.ContentLength)
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		slog.Error("jsonreq.getJsonResp", "io.ReadAll error", err)
+		slog.Error("gojsonreq.getJsonResp", "io.ReadAll error", err)
 		return err
 	}
 
